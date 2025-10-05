@@ -1,0 +1,112 @@
+/* Estilos específicos del componente app */
+.nav-gradient {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
+}
+
+.glass-effect {
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.hover-lift {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.nav-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.nav-button:hover::before {
+  left: 100%;
+}
+
+/* Sidebar improvements */
+.sidebar-nav-item {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-nav-item:hover {
+  transform: translateX(4px);
+}
+
+.sidebar-nav-item.active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(29, 78, 216, 0.1));
+  border-left: 4px solid rgb(37, 99, 235);
+}
+
+/* Ensure sidebar takes full height */
+aside {
+  height: 100vh !important;
+  min-height: 100vh !important;
+}
+
+/* Fix for mobile sidebar height */
+@media (max-width: 768px) {
+  aside {
+    height: 100vh !important;
+    min-height: 100vh !important;
+  }
+}
+
+/* Content area improvements */
+.content-area {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  min-height: 100vh;
+}
+
+/* Ensure proper height for main container */
+main {
+  min-height: 100vh;
+  height: 100vh;
+}
+
+/* Fix flex container height */
+.min-h-screen {
+  min-height: 100vh !important;
+  height: 100vh;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .sidebar-nav-item:hover {
+    transform: none;
+  }
+}
+
+/* Animation improvements */
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-left {
+  animation: slideInFromLeft 0.3s ease-out;
+}

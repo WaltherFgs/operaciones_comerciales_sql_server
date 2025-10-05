@@ -1,0 +1,83 @@
+<div class="min-h-screen bg-white flex">
+  <!-- Mobile menu button -->
+  <button 
+    class="fixed top-4 left-4 z-50 md:hidden bg-slate-800 text-white p-2.5 rounded-lg shadow-sm transition-all duration-200 hover:bg-slate-700"
+    (click)="toggleSidebar()">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+  </button>
+
+  <!-- Overlay for mobile -->
+  <div 
+    class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden transition-opacity duration-200"
+    [class.opacity-100]="sidebarAbierto()"
+    [class.opacity-0]="!sidebarAbierto()"
+    [class.pointer-events-none]="!sidebarAbierto()"
+    (click)="toggleSidebar()">
+  </div>
+
+  <!-- Sidebar vertical -->
+  <aside class="w-56 laptop:w-64 bg-slate-900 flex flex-col -translate-x-full md:translate-x-0 fixed md:relative min-h-screen h-screen z-50 transition-transform duration-300 ease-in-out"
+         [class.translate-x-0]="sidebarAbierto()">
+    <!-- Logo/Header -->
+    <div class="p-6 border-b border-slate-700">
+      <h1 class="text-lg font-semibold text-white">{{ title() }}</h1>
+    </div>
+    
+    <!-- Navigation Menu -->
+    <nav class="flex-1 px-4 py-6 space-y-1">
+      <button 
+        class="w-full flex items-center gap-3 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-all duration-150 font-medium"
+        [class.bg-slate-800]="seccionActiva() === 'registro'"
+        [class.text-white]="seccionActiva() === 'registro'"
+        (click)="cambiarSeccion('registro')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Registrar Operación</span>
+      </button>
+      
+      <button 
+        class="w-full flex items-center gap-3 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-all duration-150 font-medium"
+        [class.bg-slate-800]="seccionActiva() === 'consulta'"
+        [class.text-white]="seccionActiva() === 'consulta'"
+        (click)="cambiarSeccion('consulta')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+        </svg>
+        <span>Lista de Operaciones</span>
+      </button>
+      
+      <button 
+        class="w-full flex items-center gap-3 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-all duration-150 font-medium"
+        [class.bg-slate-800]="seccionActiva() === 'estadisticas'"
+        [class.text-white]="seccionActiva() === 'estadisticas'"
+        (click)="cambiarSeccion('estadisticas')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+        </svg>
+        <span>Estadísticas</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 overflow-auto md:ml-0 bg-gray-50 min-h-screen">
+    <div class="min-h-full p-3 md:p-6 laptop:p-8 laptop-lg:p-12 pt-16 md:pt-6 laptop:pt-8 laptop-lg:pt-12">
+      <div class="animate-fade-in max-w-none">
+        @switch (seccionActiva()) {
+          @case ('registro') {
+            <app-registro-operacion />
+          }
+          @case ('consulta') {
+            <app-lista-operaciones />
+          }
+          @case ('estadisticas') {
+            <app-estadisticas />
+          }
+        }
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,313 @@
+<div class="animate-slide-up">
+  <!-- Formulario y contenido -->
+  <div class="max-w-none mx-auto">
+    <div class="card card-gradient  border-0 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4">
+        <h3 class="text-lg font-semibold text-white flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.414A1 1 0 013 6.707V4z"></path>
+          </svg>
+          Filtros de Fecha
+        </h3>
+      </div>
+      
+      <div class="p-6">
+        <form [formGroup]="fechaForm" class="space-y-4">
+          <!-- Fila de campos de fecha y país -->
+          <div class="grid grid-cols-1 md:grid-cols-2 laptop:grid-cols-3 gap-3 laptop:gap-4">
+            <div class="space-y-2">
+              <label for="fechaInicio" class="block text-sm font-semibold text-gray-700">Fecha Inicio *</label>
+              <div class="relative">
+                <input 
+                  type="date" 
+                  id="fechaInicio" 
+                  formControlName="fechaInicio" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('fechaInicio')">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+              </div>
+              @if (isFieldInvalid('fechaInicio')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  La fecha de inicio es requerida
+                </p>
+              }
+            </div>
+
+            <div class="space-y-2">
+              <label for="fechaFin" class="block text-sm font-semibold text-gray-700">Fecha Fin *</label>
+              <div class="relative">
+                <input 
+                  type="date" 
+                  id="fechaFin" 
+                  formControlName="fechaFin" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('fechaFin')">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+              </div>
+              @if (isFieldInvalid('fechaFin')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  La fecha de fin es requerida
+                </p>
+              }
+            </div>
+
+            <div class="space-y-2">
+              <label for="pais" class="block text-sm font-semibold text-gray-700">País (Opcional)</label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="pais" 
+                  formControlName="pais" 
+                  class="input pl-10"
+                  placeholder="Filtrar por país..." 
+                  list="listaPaisesFiltro">
+                <datalist id="listaPaisesFiltro">
+                  @for (pais of paises();track pais.translations.spa.common) {
+                    <option [value]="pais.translations.spa.common">
+                    {{ pais.translations.spa.common }}
+                    </option>
+                  }
+                </datalist>
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  @if (cargandoPaises()) {
+                    <svg class="animate-spin w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  } @else {
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Fila separada para los botones -->
+          <div class="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2">
+            <button 
+              type="button" 
+              class="btn bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-white border-transparent transition-colors duration-200 px-6 py-2.5 w-full sm:w-auto" 
+              (click)="generarEstadisticas()"
+              [disabled]="fechaForm.invalid || cargando()">
+              @if (cargando()) {
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Generando...
+              } @else {
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Generar Estadísticas
+              }
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-secondary px-6 py-2.5 w-full sm:w-auto" 
+              (click)="limpiarFiltros()">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Limpiar Filtros
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="max-w-6xl mx-auto mt-6">
+        <div class="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-xl">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p class="font-semibold">{{ error() }}</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (estadisticas()) {
+      <!-- Tarjetas de resumen -->
+      <div class="max-w-none mx-auto mt-6 laptop:mt-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 laptop:gap-6 mb-6 laptop:mb-8">
+          <div class="card card-gradient shadow-lg">
+            <div class="p-4 laptop:p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">               
+                </div>
+                <div class="ml-2 laptop:ml-4">
+                  <h3 class="text-base laptop:text-lg font-semibold text-gray-800">Importaciones</h3>
+                  <p class="text-xl laptop:text-2xl font-bold text-slate-800">{{ estadisticas()!.totalImportaciones }}</p>
+                  <p class="text-xs laptop:text-sm text-gray-600">{{ estadisticas()!.valorTotalImportaciones | currency:'USD':'symbol':'1.0-0' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-gradient shadow-lg">
+            <div class="p-4 laptop:p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">               
+                </div>
+                <div class="ml-2 laptop:ml-4">
+                  <h3 class="text-base laptop:text-lg font-semibold text-gray-800">Exportaciones</h3>
+                  <p class="text-xl laptop:text-2xl font-bold text-slate-600">{{ estadisticas()!.totalExportaciones }}</p>
+                  <p class="text-xs laptop:text-sm text-gray-600">{{ estadisticas()!.valorTotalExportaciones | currency:'USD':'symbol':'1.0-0' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-gradient shadow-lg">
+            <div class="p-4 laptop:p-6">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">               
+                </div>
+                <div class="ml-2 laptop:ml-4">
+                  <h3 class="text-base laptop:text-lg font-semibold text-gray-800">Total General</h3>
+                  <p class="text-xl laptop:text-2xl font-bold text-gray-800">{{ estadisticas()!.totalImportaciones + estadisticas()!.totalExportaciones }}</p>
+                  <p class="text-xs laptop:text-sm text-gray-600">{{ (estadisticas()!.valorTotalImportaciones + estadisticas()!.valorTotalExportaciones) | currency:'USD':'symbol':'1.0-0' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos elegantes y modernos -->
+        <div class="grid gap-6 laptop:gap-12 mb-6 laptop:mb-8" 
+             [ngClass]="{
+               'grid-cols-1 laptop-lg:grid-cols-2': fechaForm.value.pais && fechaForm.value.pais.trim() !== '',
+               'grid-cols-1 max-w-2xl mx-auto': !fechaForm.value.pais || fechaForm.value.pais.trim() === ''
+             }">
+          <!-- Gráfica de pastel elegante -->
+          <div class="chart-container">
+            <h4 class="chart-title">Importaciones  vs  Exportaciones</h4>
+            
+            <!-- Resumen elegante -->
+            <div class="stats-summary">
+              <div class="stat-card">
+                <div class="stat-value" style="color: #059669;">${{ estadisticas()!.valorTotalImportaciones | number:'1.0-0' }}</div>
+                <div class="stat-label">Importaciones</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" style="color: #2563eb;">${{ estadisticas()!.valorTotalExportaciones | number:'1.0-0' }}</div>
+                <div class="stat-label">Exportaciones</div>
+              </div>
+            </div>
+            
+            <div class="chart-wrapper">
+              <div class="relative" style="height: 380px; width: 100%;">
+                <canvas #graficoTipos></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gráfica de barras elegante - Solo cuando hay filtro de país -->
+          @if (fechaForm.value.pais && fechaForm.value.pais.trim() !== '') {
+            <div class="chart-container">
+              <h4 class="chart-title">Principales Socios Comerciales de {{ fechaForm.value.pais }}</h4>
+              <div class="relative" style="height: 480px;">
+                <canvas #graficoPaises></canvas>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Tabla de socios comerciales - Solo aparece cuando se filtra por país y hay resultados -->
+        @if (estadisticas()!.operacionesPorPais.length > 0 && fechaForm.value.pais && fechaForm.value.pais.trim() !== '') {
+          <div class="card shadow-xl border-0 overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4">
+              <h4 class="text-xl font-bold text-white flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+               Información Socios Comerciales de {{ fechaForm.value.pais }}
+              </h4>
+            </div>
+            <div class="overflow-x-auto shadow-sm rounded-lg">
+              <div class="min-w-full inline-block align-middle">
+                <div class="overflow-hidden border border-gray-200 rounded-lg">
+              <table class="w-full min-w-max">
+                <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                  <tr>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-32">País</th>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-24">Operaciones</th>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-32">Valor Total USD</th>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-24">Importaciones</th>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-24">Exportaciones</th>
+                    <th class="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider min-w-36">Balance Comercial</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  @for (pais of estadisticas()!.operacionesPorPais; track pais.pais) {
+                    <tr class="hover:bg-blue-50 transition-colors duration-150">
+                      <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ pais.pais }}</td>
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 text-center">{{ pais.cantidad }}</td>
+                      <td class="px-4 py-4 whitespace-nowrap text-sm font-bold" style="color: #059669;">{{ pais.valorTotal | currency:'USD':'symbol':'1.2-2' }}</td>
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 text-center">{{ pais.cantidadImportaciones || 0 }}</td>
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900 text-center">{{ pais.cantidadExportaciones || 0 }}</td>
+                      <td class="px-4 py-4 whitespace-nowrap text-sm font-bold" 
+                          [ngClass]="{
+                            'text-green-600': (pais.balanceComercial || 0) > 0,
+                            'text-red-600': (pais.balanceComercial || 0) < 0,
+                            'text-gray-600': (pais.balanceComercial || 0) === 0
+                          }">
+                        {{ (pais.balanceComercial || 0) | currency:'USD':'symbol':'1.2-2' }}
+                        @if ((pais.balanceComercial || 0) > 0) {
+                          <span class="text-xs ml-1">(Superávit)</span>
+                        } @else if ((pais.balanceComercial || 0) < 0) {
+                          <span class="text-xs ml-1">(Déficit)</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+        
+        <!-- Mensaje cuando se filtra por país pero no hay operaciones -->
+        @if (fechaForm.value.pais && fechaForm.value.pais.trim() !== '' && estadisticas() && estadisticas()!.operacionesPorPais.length === 0) {
+          <div class="card shadow-xl border-0 overflow-hidden max-w-2xl mx-auto mt-6">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4">
+              <h4 class="text-xl font-bold text-white flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Sin operaciones comerciales
+              </h4>
+            </div>
+            <div class="p-6 text-center">
+              <p class="text-gray-700 mb-4">No se encontraron operaciones comerciales para <span class="font-semibold">{{ fechaForm.value.pais }}</span> en el período seleccionado.</p>
+              <p class="text-gray-600 text-sm">Mostrando estadísticas generales del comercio internacional.</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

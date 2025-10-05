@@ -1,0 +1,303 @@
+<div class="animate-slide-up">
+  <!-- Formulario principal -->
+  <div class="max-w-4xl laptop:max-w-5xl mx-auto">
+    <div class="card card-gradient shadow-2xl border-0 overflow-hidden">
+      <!-- Header del formulario -->
+      <div class="bg-gradient-to-r from-slate-800 to-slate-900 px-4 laptop:px-6 py-3 laptop:py-4">
+        <h3 class="text-base laptop:text-lg font-semibold text-white flex items-center gap-2">
+          <svg class="w-4 laptop:w-5 h-4 laptop:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Información de la Operación
+        </h3>
+      </div>
+
+      <!-- Cuerpo del formulario -->
+      <div class="p-4 laptop:p-8">
+        <form [formGroup]="operacionForm" (ngSubmit)="onSubmit()" class="space-y-4 laptop:space-y-6">
+          <!-- Fila 1: Tipo y Fecha -->
+          <div class="grid grid-cols-1 laptop:grid-cols-2 gap-4 laptop:gap-6">
+            <div class="space-y-2">
+              <label for="tipoOperacion" class="block text-sm font-semibold text-gray-700 mb-2">
+                Tipo de Operación *
+              </label>
+              <div class="relative">
+                <select 
+                  id="tipoOperacion" 
+                  formControlName="tipoOperacion" 
+                  class="input pl-10 appearance-none bg-white"
+                  [class.input-error]="isFieldInvalid('tipoOperacion')">
+                  <option value="">Seleccione el tipo de operación...</option>
+                  <option value="Importación">Importación</option>
+                  <option value="Exportación">Exportación</option>
+                </select>
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                  </svg>
+                </div>
+              </div>
+              @if (isFieldInvalid('tipoOperacion')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  El tipo de operación es requerido
+                </p>
+              }
+            </div>
+
+            <div class="space-y-2">
+              <label for="fechaOperacion" class="block text-sm font-semibold text-gray-700 mb-2">
+                Fecha de Operación *
+              </label>
+              <div class="relative">
+                <input 
+                  type="date" 
+                  id="fechaOperacion" 
+                  formControlName="fechaOperacion" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('fechaOperacion')">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+              </div>
+              @if (isFieldInvalid('fechaOperacion')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  {{ getFechaErrorMessage() }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Fila 2: Países -->
+          <div class="grid grid-cols-1 laptop:grid-cols-2 gap-4 laptop:gap-6">
+            <div class="space-y-2">
+              <label for="paisOrigen" class="block text-sm font-semibold text-gray-700 mb-2">
+                País de Origen *
+              </label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="paisOrigen" 
+                  formControlName="paisOrigen" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('paisOrigen')"
+                  [disabled]="cargandoPaises()"
+                  placeholder="{{ cargandoPaises() ? 'Cargando países...' : 'Escriba o seleccione el país de origen...' }}"
+                  list="listaPaisesOrigen"
+                  autocomplete="off">
+                <datalist id="listaPaisesOrigen">
+                  @for (pais of paises(); track pais.translations.spa.common) {
+                    <option [value]="pais.translations.spa.common">
+                  {{ pais.translations.spa.common  }}
+                    </option>
+                  }
+                </datalist>
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  @if (cargandoPaises()) {
+                    <svg class="animate-spin w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  } @else {
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                  }
+                </div>
+              </div>
+              @if (isFieldInvalid('paisOrigen')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  El país de origen es requerido
+                </p>
+              }
+            </div>
+            
+            <div class="space-y-2">
+              <label for="paisDestino" class="block text-sm font-semibold text-gray-700 mb-2">
+                País de Destino *
+              </label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="paisDestino" 
+                  formControlName="paisDestino" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('paisDestino')"
+                  [disabled]="cargandoPaises()"
+                  placeholder="{{ cargandoPaises() ? 'Cargando países...' : 'Escriba o seleccione el país de destino...' }}"
+                  list="listaPaisesDestino"
+                  autocomplete="off">
+                <datalist id="listaPaisesDestino">
+                  @for (pais of paises(); track pais.translations.spa.common)  {
+                    <option [value]="pais.translations.spa.common">
+                   {{ pais.translations.spa.common }}
+                    </option>
+                  }
+                </datalist>
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  @if (cargandoPaises()) {
+                    <svg class="animate-spin w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  } @else {
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                  }
+                </div>
+              </div>
+              @if (isFieldInvalid('paisDestino')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  El país de destino es requerido
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Fila 3: Producto y Valor -->
+          <div class="grid grid-cols-1 laptop:grid-cols-3 gap-4 laptop:gap-6">
+            <div class="laptop:col-span-2 space-y-2">
+              <label for="producto" class="block text-sm font-semibold text-gray-700 mb-2">
+                Producto *
+              </label>
+              <div class="relative">
+                <input 
+                  type="text" 
+                  id="producto" 
+                  formControlName="producto" 
+                  class="input pl-10"
+                  [class.input-error]="isFieldInvalid('producto')"
+                  placeholder="Ej: Café, Electrónicos, Maquinaria...">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                  </svg>
+                </div>
+              </div>
+              @if (isFieldInvalid('producto')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  El producto es requerido
+                </p>
+              }
+            </div>
+            
+            <div class="space-y-2">
+              <label for="valorUSD" class="block text-sm font-semibold text-gray-700 mb-2">
+                Valor USD *
+              </label>
+              <div class="relative">
+                <input 
+                  type="number" 
+                  id="valorUSD" 
+                  formControlName="valorUSD" 
+                  class="input pl-8"
+                  [class.input-error]="isFieldInvalid('valorUSD')"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-400 font-medium">$</span>
+                </div>
+              </div>
+              @if (isFieldInvalid('valorUSD')) {
+                <p class="text-red-500 text-sm flex items-center gap-1 mt-1">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                  </svg>
+                  Valor válido mayor a 0
+                </p>
+              }
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+            <button 
+              type="submit" 
+              class="btn bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-white border-transparent transition-colors duration-200 flex-1 py-3 text-base font-semibold"
+              [disabled]="operacionForm.invalid || loading()">
+              @if (loading()) {
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Registrando...
+              } @else {
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                Registrar Operación
+              }
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-secondary py-3 text-base font-semibold"
+              (click)="resetForm()">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Limpiar Formulario
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de estado mejorado -->
+  @if (message()) {
+    <div class="fixed top-4 right-4 z-50 animate-slide-up">
+      <div class="px-6 py-4 rounded-xl shadow-2xl border max-w-md transform transition-all duration-300 ease-in-out"
+           [class]="message()?.type === 'success' ? 
+             'bg-gradient-to-r from-green-50 to-emerald-50 border-green-200 text-green-800' : 
+             'bg-gradient-to-r from-red-50 to-rose-50 border-red-200 text-red-800'">
+        <div class="flex items-start gap-3">
+          @if (message()?.type === 'success') {
+            <div class="flex-shrink-0">
+              <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          } @else {
+            <div class="flex-shrink-0">
+              <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          }
+          <div class="flex-1">
+            <p class="font-bold text-base mb-1">{{ message()?.type === 'success' ? '¡Éxito!' : '¡Error!' }}</p>
+            <p class="text-sm leading-relaxed">{{ message()?.text }}</p>
+          </div>
+          <button type="button" 
+                  (click)="message.set(null)"
+                  class="flex-shrink-0 ml-2 text-gray-400 hover:text-gray-600 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

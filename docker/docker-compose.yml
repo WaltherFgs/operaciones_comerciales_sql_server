@@ -1,0 +1,80 @@
+services:
+  # Servicio de Base de Datos (SQL Server)
+  db:
+    platform: linux/amd64
+    image: mcr.microsoft.com/mssql/server:2022-CU13-ubuntu-22.04
+    container_name: comercio-exterior-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ComercioExterior2025!"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - db_data:/var/opt/mssql
+    networks:
+      - comercio-net
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "ComercioExterior2025!", "-Q", "SELECT 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # Servicio de inicialización de base de datos
+  db-init:
+    platform: linux/amd64
+    image: mcr.microsoft.com/mssql/server:2022-CU13-ubuntu-22.04
+    container_name: comercio-exterior-db-init
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../database/scripts/00-tablas.sql:/scripts/00-tablas.sql
+      - ../database/scripts/01-stored-procedures.sql:/scripts/01-stored-procedures.sql
+      - ../database/scripts/02-datos-prueba.sql:/scripts/02-datos-prueba.sql
+    networks:
+      - comercio-net
+    entrypoint: ["/bin/bash", "-c"]
+    command: |
+      "echo 'Esperando a que SQL Server esté listo...'; sleep 30; echo 'Ejecutando script de creación de tablas...'; /opt/mssql-tools/bin/sqlcmd -S db -U sa -P \"ComercioExterior2025!\" -d master -i /scripts/00-tablas.sql; echo 'Ejecutando script de procedimientos almacenados...'; /opt/mssql-tools/bin/sqlcmd -S db -U sa -P \"ComercioExterior2025!\" -d master -i /scripts/01-stored-procedures.sql; echo 'Ejecutando script de datos de prueba...'; /opt/mssql-tools/bin/sqlcmd -S db -U sa -P \"ComercioExterior2025!\" -d master -i /scripts/02-datos-prueba.sql; echo 'Inicialización completada exitosamente!'"
+    restart: "no"
+
+  # Servicio de Backend (.NET)
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: comercio-exterior-backend
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=db;Database=ComercioExteriorDB;User Id=sa;Password=ComercioExterior2025!;TrustServerCertificate=true;
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    networks:
+      - comercio-net
+
+  # Servicio de Frontend (Angular + Nginx)
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: comercio-exterior-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - comercio-net
+
+networks:
+  comercio-net:
+    driver: bridge
+
+volumes:
+  db_data:
