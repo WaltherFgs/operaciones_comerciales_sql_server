@@ -61,7 +61,7 @@ Si desea correr el proyecto sin docker, debe tener instalado estas herramientas,
    cd docker
    ```
 
-2. Ejecutar el stack completo - tiempo estimado de montaje (2 minutos):
+2. Ejecutar el stack completo - tiempo estimado de montaje (20-30 minutos):
    ```bash
    docker-compose up -d
    ```
